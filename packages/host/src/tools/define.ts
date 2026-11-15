@@ -3,7 +3,7 @@
  *
  * 组件写进用户来源的目录（`$DSH_HOME/widget-board/widgets/<id>/`），写完重读组件库一次。目录里的
  * 每一份文件都要经一次校验：路径不许越出组件目录，manifest 按 `contracts` 里的 JSON Schema 校验，
- * `index.html` 与 `style.css` 必须给。不合格的写入不落地。
+ * `index.html` 与 `style.css` 必须给。不合格的写入不会写进磁盘。
  *
  * 来源保护、并发核对与目录交换都在共享的写入服务里（D7）：工具、页面里的高级源码编辑与
  * `.dshw` 导入走同一条路，不会各写一套。

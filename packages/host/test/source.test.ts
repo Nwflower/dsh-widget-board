@@ -444,7 +444,7 @@ describe('草稿', () => {
 
   it('带凭据值时拒绝存', async () => {
     const test = await harness()
-    // 私钥头的形状在这里拼出来：它足够像，不含任何真实密钥，也不出现在提交里（D12）。
+    // 私钥头的形状在这里拼出来：它足够像，不含任何真实密钥，也不出现在提交里（D27）。
     const header = ['-----BEGIN', 'RSA', 'PRIVATE KEY-----'].join(' ')
     const response = await test.send('POST', '/drafts', {
       target: { kind: 'widget', widgetId: 'mine' },

@@ -1,3 +1,6 @@
+/**
+ * 宿主插槽注入（D1、D21）：向侧栏面板列表、主视图与设置页分区注册组件看板的三个界面入口。
+ */
 import { createElement } from 'react'
 import type { ReactNode } from 'react'
 import type { Context } from '@deepseek-ai/cordis'

@@ -1,3 +1,6 @@
+/**
+ * 校园事项导入预览会话存储（D5）：按路由上下文维护最多 8 份、有效期 10 分钟的待提交导入预览。
+ */
 import { randomUUID } from 'node:crypto'
 import type { ItemImportRow } from '@dsh-widget-board/contracts/item-import'
 import type { RouteContext } from '../routes'

@@ -1,3 +1,6 @@
+/**
+ * 校园事项导入的去重匹配与合并规划（D5、D23）：按去重键识别既有事项并对比字段差异，在提交前校验单卡条数与 64KiB 状态额度。
+ */
 import type { CampusItem } from '@dsh-widget-board/contracts/campus'
 import type { ImportDecision, ItemImportRow } from '@dsh-widget-board/contracts/item-import'
 import type { CampusState } from '@dsh-widget-board/model/campus/types'

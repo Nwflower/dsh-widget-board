@@ -1,3 +1,6 @@
+/**
+ * 翻面组卡片（D19）：正反两个组件实例共用一个外壳与盒子，通过右上角按钮或键盘焦点切换。
+ */
 import { useEffect, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import type { BoardInstance, WidgetNotification, WidgetSummary } from '@dsh-widget-board/contracts'
@@ -49,7 +52,7 @@ function MissingFace({ instance }: { instance: BoardInstance }): ReactNode {
  * 固定的翻面组（D19）：一个卡片外壳里放两个普通组件画面，正面与背面各一张卡。
  *
  * 两张卡仍是看板上的普通实例，各自的 props、data、state 与实例路由不变；组只负责把两层画面放进
- * 同一个盒子，指针移上去转背面、离开转正面。两面各放哪个组件由设置弹窗的槽条选（D27）。
+ * 同一个盒子，右上角按钮与组内键盘焦点控制正反面切换。两面各放哪个组件由设置弹窗的槽条选（D27）。
  *
  * @param props - 正反两张卡、它们的元信息、盒子与回调。
  * @returns 翻面组。

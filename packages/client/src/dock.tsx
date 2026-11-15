@@ -1,3 +1,6 @@
+/**
+ * 看板底部浮层（D10、D17）：粘滞扇形菜单、从底部上拉的组件库面板，以及从组件库拖放卡片的弹簧预览层。
+ */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode, RefObject } from 'react'
 import type { MarketSectionSnapshot, WidgetLibraryEntry, WidgetSummary } from '@dsh-widget-board/contracts'
@@ -145,9 +148,9 @@ const GOO_ACTIONS = [
 ]
 
 /**
- * 下方菜单：一个加号化开成扇面的三个动作。
+ * 下方菜单：一个加号化开成扇面的五个动作（创建卡片、添加组件、整理、刷新、排列模式）。
  *
- * 底色、桥接与投影都画在同一张 SVG 的 goo 滤镜里：先用高斯模糊与色阶把四个圆连成一片，
+ * 底色、桥接与投影都画在同一张 SVG 的 goo 滤镜里：先用高斯模糊与色阶把六个圆连成一片，
  * 再按参考的三层阴影把合并后的剪影投下来。图标与按钮是压在上面的清晰层，滤镜不碰文字。
  */
 function DockMenu({ busy, arrangement, onCreate, onAdd, onTidy, onToggleArrangement, onRefresh }: {

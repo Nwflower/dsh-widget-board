@@ -2,10 +2,6 @@
 
 [中文](README.md)
 
-Local images: choose the image template in Create card, upload a static PNG/JPEG/WebP up to 10MiB, then set alt text, caption and focal point. The host removes metadata and converts the image to bounded WebP. Images are stored as instance-owned references. A widget declaring `widget-board:media.read` can obtain a Blob with `await widget.readMedia('background', { signal })`; it must revoke object URLs when paused, replaced or unloaded.
-
-The format2 `.dshboard` is gzip-compressed JSON containing referenced images, instance/group identifiers and arrangement metadata. Select “Include data” to retain content and state. Import validates resources before creating the complete board; format1 remains readable. `.dshw` still contains only widget source and type resources. A manual `POST api/widget-board/media/collect` removes resources older than 24 hours that have no instance or valid upload-ticket reference.
-
 A widget board for DeepSeek Harness: a page of cards you drag and resize, each card a small widget. You or the agent in a session write a widget as three files, and other plugins can provide widgets too.
 
 **[Live demo](https://nwflower.github.io/dsh-widget-board/)** · [Install](#install) · [Write a widget](#write-a-widget) · [For plugin providers](#for-plugin-providers)
@@ -35,12 +31,13 @@ Every widget runs in its own sandboxed iframe: a strict CSP, no network and no c
 |---|---|
 | More button on a tab | Rename or delete that board; right-clicking the tab opens the same menu without switching boards |
 | Layout mode | Switch between free placement and aligned rows; aligned mode keeps saved order, one row at a time, with equal heights |
-| Plus menu | Add, tidy, refresh; Add opens the library as a full-height panel that rises from the bottom |
-| Countdown | Add a countdown card that shows the time left to a date, time and time zone |
+| Plus menu | Create card, add widget, tidy, refresh, toggle layout; Add opens the library and market as a full-height panel that rises from the bottom |
+| Create card and edit content | Create a note, checklist, link list, countdown, campus schedule & tasks or local image card from a template; edit content directly from the card |
 | Card gear | Change the widget's props, fill in credentials, review and grant data sources and permissions |
 | Edit widget source | Load CodeMirror on demand; save a separate user type and apply it to the current card; updating all instances requires an explicit choice and a version check |
 | Source drafts and preview | Save, restore and delete drafts; preview uses the real sandbox without performing formal actions, capability calls or notifications |
-| Session tools | The agent lists, writes, places widgets and pushes data; `widget_show` draws one in the answer. Only `widget_catalog` starts out visible; the rest appear after being named in its `expose` field |
+| Export and import | Export a single widget as `.dshw` (widget source and type resources only) or a full board as `.dshboard` (format2 is gzip-compressed JSON with referenced local images, instance and group identifiers and arrangement metadata; select "Include data" to retain content and state; import validates every resource before creating the board, and format1 remains readable) |
+| Session tools | The agent lists, writes, places widgets and pushes data; `widget_show` draws one in the answer. All seven tools are registered once at session start, and `widget_catalog`'s `expose` records the tools named in the turn |
 | `widgetBoard` service | Other plugins register widgets, data sources, actions, host capabilities and markets |
 
 <hr>
@@ -103,6 +100,10 @@ The built-in "Recent token usage" card binds the `widget-board:session.usage` so
 
 A widget cannot navigate or open popups itself. To send a link out, call `widget.open(url)` from inside a click handler and the page wrapping the widget opens it; only `http` and `https` addresses are accepted.
 
+Local images are stored as instance-owned references: choose the image template in Create card, upload a static PNG, JPEG or WebP up to 10MiB, then set alt text, caption and focal point; the host removes metadata and converts the image to bounded WebP. A widget declaring `widget-board:media.read` can obtain a Blob with `await widget.readMedia('background', { signal })`; it must revoke object URLs when paused, replaced or unloaded. A manual `POST api/widget-board/media/collect` removes resources older than 24 hours that have no instance or valid upload-ticket reference.
+
+Built-in campus cards support in-board reminders and CSV/ICS import and export: new cards default to 24-hour advance and due-time reminders (with alternatives for due-time only, 1 or 72 hours, or disabled), and all-day items notify at 09:00 in their time zone; checks run every minute while the board and card are active, pause offscreen and catch up on resume, stop when DSH closes, save deduplication records before combined notifications, and surface persistence failures while stopping that round (separate windows may notify separately). Expanding "CSV / ICS 文件交换" in the management panel lets you select a UTF-8 file, confirm column mapping, target time zone and duplicate decisions with row-by-row corrections or skips, up to 2MiB and 10,000 candidates per file and 100 items and 64KiB of state per card; exports filter by item type and completion status, the CSV template contains demonstration data, and board packages provide complete backups.
+
 <hr>
 
 ## For plugin providers
@@ -144,11 +145,7 @@ The full rules are in [docs/provider.md](docs/provider.md).
 
 ## Status
 
-Campus cards support in-board reminders. New cards default to 24-hour advance and due-time reminders; alternatives are due-time only, 1 or 72 hours, or disabled. All-day items notify at 09:00 in their time zone. Checks run every minute while the board and card are active, pause offscreen and catch up on resume; closing DSH stops them. Deduplication records are saved before combined notifications. Persistence failures remain visible and stop that round. Separate windows may notify separately.
-
-Campus management supports CSV/ICS import and export. Expand “CSV / ICS 文件交换”, select a UTF-8 file, confirm the column mapping, target time zone and duplicate decisions, then commit the import. Rows can be corrected or skipped. Files are limited to 2MiB and 10,000 candidates, with 100 items and 64KiB of state per card. Export filters include item type and completion status. The CSV template contains demonstration data; use board packages for complete backups.
-
-In development; 0.1.5 is on npm. The right sidebar, the widget library page, widget version history and sharing/import are still to come.
+In development; 0.1.6 is on npm. Pinning to the right sidebar, the standalone widget library page and widget version history rollback are still to come.
 
 ## License
 

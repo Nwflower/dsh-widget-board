@@ -1,3 +1,6 @@
+/**
+ * 浏览器半边入口（D1、D3、D17）：挂载外壳样式表、全页握手中心、侧栏与中栏插槽、会话工具视图、本地主题切换能力及客户端 `widgetBoard` 服务。
+ */
 import type { Context } from '@deepseek-ai/cordis'
 import { PACKAGE_NAME, WIDGET_BOARD_SERVICE_NAME } from '@dsh-widget-board/contracts'
 import { createClientService } from './native'

@@ -82,7 +82,7 @@ const SHELL_STYLE = {
   '--w-radius-card-clip': CARD_CLIP_RADIUS,
 } as CSSProperties
 
-/** 卡片删掉的退场时长：与磁贴入场的 250ms 对齐，读令牌（D10）。 */
+/** 卡片删掉的退场时长：与磁贴入场的 250ms 保持一致，读令牌（D10）。 */
 const EXIT_MS = Number.parseFloat(MOTION.base)
 
 /**

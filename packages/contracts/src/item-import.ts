@@ -1,3 +1,6 @@
+/**
+ * 校园事项 CSV/ICS 文件交换契约（D5）：定义导入请求、字段映射、候选行预览、重复项决策与导出选项的数据形状。
+ */
 import type { CampusItem } from './campus'
 
 export type ImportFormat = 'csv' | 'ics'

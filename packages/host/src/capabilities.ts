@@ -17,7 +17,7 @@ import { json } from './response'
 import type { Route, RouteContext } from './routes'
 import { issuesOf } from './schema'
 
-/** 一次能力调用的参数上限；桥上的消息上限是 64 KB，这里对齐。 */
+/** 一次能力调用的参数上限；与桥上的消息上限 64 KB 保持一致。 */
 export const CALL_LIMIT = 64 * 1024
 
 /**

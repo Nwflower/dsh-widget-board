@@ -1,5 +1,5 @@
 /**
- * 面向会话的工具（D9）：注册、按点名再注册，以及它们的共同上下文。
+ * 面向会话的工具（D9）：一次注册全部七个工具、点名记账，以及它们的共同上下文。
  *
  * 工具只在宿主有 `tools` 服务时注册——会话里没有工具注册表就没有「暴露给会话」这回事，看板本身照常
  * 工作（D11）。注册与撤销都归这一行的 `ctx.effect`，插件卸载时一并收掉。看板的存在与使用边界写在
@@ -206,7 +206,7 @@ export function toolRegistrations(context: ToolContext): WidgetToolRegistration[
 /**
  * 全部工具的自身定义。
  *
- * 第一个是入口工具，始终出现在模型面前；其余六个要经它点名才出现（D9）。
+ * 第一个是目录查询工具，其余六个是编写、展示与看板读写工具；启动时一次全部注册（D9）。
  *
  * @param context - 工具要动的那些东西。
  * @returns 工具的定义。
@@ -223,7 +223,7 @@ export function toolSpecs(context: ToolContext): WidgetToolSpec[] {
   ]
 }
 
-/** 要经入口工具点名才出现的那些工具（D9）：七个里的后六个，按工具表里 `expose` 的次序。 */
+/** 除 `widget_catalog` 外的六个工具名（D9）：按 `expose` 记账列表的次序排列。 */
 export const OPTIONAL_TOOLS: readonly string[] = [
   WIDGET_TOOL_NAMES.define,
   WIDGET_TOOL_NAMES.place,

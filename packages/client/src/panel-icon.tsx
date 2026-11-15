@@ -1,3 +1,6 @@
+/**
+ * 侧栏「看板」入口图标与未读通知计数徽标（D7、D10）。
+ */
 import { useSyncExternalStore } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
 import tokens from '@dsh-widget-board/contracts/tokens.json'

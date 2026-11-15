@@ -1,3 +1,6 @@
+/**
+ * 校园事项 CSV 解析（D5）：校验表头唯一性、候选行数上限（10000 项）与显式字段映射，将每一行转换为待确认的导入候选。
+ */
 import Papa from 'papaparse'
 import type { ItemImportRequest, ItemImportRow } from '@dsh-widget-board/contracts/item-import'
 import { CANDIDATE_LIMIT, CSV_FIELDS, importRow } from './common'

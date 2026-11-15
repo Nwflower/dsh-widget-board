@@ -1,3 +1,6 @@
+/**
+ * 单张看板卡片（D16）：组合 `CardShell` 外壳、`CardSurface` 渲染表面与视口暂停登记。
+ */
 import { useEffect, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import type { BoardInstance, WidgetNotification, WidgetSummary } from '@dsh-widget-board/contracts'

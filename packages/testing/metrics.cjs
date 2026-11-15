@@ -1,3 +1,6 @@
+/**
+ * metrics.cjs — 运行成本卡片的真实宿主冒烟场景（D13、D32）。
+ */
 'use strict'
 const { centerCard, frameOf } = require('./frames.cjs')
 const METRICS_FRAME = 'iframe.dsh-widget-board__frame[title="运行成本"]'

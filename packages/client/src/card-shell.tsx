@@ -1,3 +1,6 @@
+/**
+ * 卡片外壳（D10、D16）：承载圆角裁剪、拖动与缩放手柄、右上角设置与移除按钮，供单张卡片与翻面组复用。
+ */
 import type { PointerEvent as ReactPointerEvent, ReactNode } from 'react'
 import type { GridPlacement } from '@dsh-widget-board/model'
 import tokens from '@dsh-widget-board/contracts/tokens.json'

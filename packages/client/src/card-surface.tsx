@@ -1,3 +1,6 @@
+/**
+ * 卡片渲染表面（D3、D6、D16）：管理沙箱 iframe 或原生组件的挂载、MessagePort 握手、状态补丁队列、动作与能力转发、媒体分块回传及授权确认。
+ */
 import { createElement, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { BoardInstance, GrantKind, ParentMessage, WidgetFamily, WidgetMessage, WidgetNotification, WidgetSummary } from '@dsh-widget-board/contracts'

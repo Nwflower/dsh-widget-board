@@ -1,3 +1,6 @@
+/**
+ * 校园事项 CSV/ICS 文件交换的客户端请求封装（D5）：预览解析、释放预览、按修订号提交导入，以及文件与模板导出下载。
+ */
 import { CLIENT_ROUTE } from '@dsh-widget-board/contracts'
 import type { ItemImportPreview, ItemImportRequest, ImportDecision } from '@dsh-widget-board/contracts/item-import'
 

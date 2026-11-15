@@ -3,7 +3,7 @@
  * changelog.mjs — 把 docs/changes/ 里待发布的条目组装成 CHANGELOG.md 的 [Unreleased] 段。
  *
  * 一次改动在 docs/changes/ 下加一个小 JSON 文件，从不手改 CHANGELOG：文件里写着分组、在组内的
- * 次序、是否动了对外契约、落地的日期，以及中英两条文案。本脚本把这些文件变成读者看到的那一段，
+ * 次序、是否动了对外契约、完成的日期，以及中英两条文案。本脚本把这些文件变成读者看到的那一段，
  * 所以这一段不可能与改动本身对不上。发布时同一份组装变成那个版本的段，文件随之清空。
  *
  * 用法：node scripts/changelog.mjs [--check | --release <版本> [--date <YYYY-MM-DD>]]

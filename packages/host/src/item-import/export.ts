@@ -1,3 +1,6 @@
+/**
+ * 校园事项 CSV/ICS 导出与演示模板生成（D5）：保留日期语义、IANA 时区及扩展属性，并对 CSV 启用公式转义。
+ */
 import ICAL from 'ical.js'
 import Papa from 'papaparse'
 import { DateTime } from 'luxon'

@@ -1,15 +1,15 @@
 #!/usr/bin/env node
-'use strict'
-const { mkdirSync, readFileSync, writeFileSync } = require('node:fs')
-const { unzipSync } = require('fflate')
-const { join } = require('node:path')
-const { createServer } = require('node:http')
 /**
  * board.cjs — 看板的测试辅助：读工作区快照、整块提交、复位卡片状态与盒子、改一张卡片的高度、只留画廊（D16、D17、D21）。
  *
  * 布局只走宿主那一份快照与 `POST /boards/<id>/layout`，测试不直接改页面上的坐标；默认作用在当前
  * 选中的那块看板上。卡片状态按卡片 id 写，卡片 id 全工作区唯一，所以哪块看板上的卡都写得进去。
  */
+'use strict'
+const { mkdirSync, readFileSync, writeFileSync } = require('node:fs')
+const { unzipSync } = require('fflate')
+const { join } = require('node:path')
+const { createServer } = require('node:http')
 
 /**
  * 读一次工作区快照。

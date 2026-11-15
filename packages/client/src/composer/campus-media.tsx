@@ -1,3 +1,6 @@
+/**
+ * 校园事务卡的背景图与图标双字段上传控件（D29、D33）：按角色分别跟踪上传忙碌态，任一角色未完成时禁用保存。
+ */
 import { useRef } from 'react'
 import type { ReactNode } from 'react'
 import type { MediaBinding, MediaRole } from '@dsh-widget-board/contracts'

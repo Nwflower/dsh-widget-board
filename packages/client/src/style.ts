@@ -1,3 +1,6 @@
+/**
+ * 浏览器半边样式表挂载（D10）：合并外壳各模块 CSS 并在插件生命周期内注入文档头部。
+ */
 import { PACKAGE_NAME } from '@dsh-widget-board/contracts'
 import visual from './visual.css'
 import badge from './badge.css'

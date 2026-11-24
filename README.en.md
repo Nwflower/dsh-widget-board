@@ -37,7 +37,9 @@ Every widget runs in its own sandboxed iframe: a strict CSP, no network and no c
 | Edit widget source | Load CodeMirror on demand; save a separate user type and apply it to the current card; updating all instances requires an explicit choice and a version check |
 | Source drafts and preview | Save, restore and delete drafts; preview uses the real sandbox without performing formal actions, capability calls or notifications |
 | Export and import | Export a single widget as `.dshw` (widget source and type resources only) or a full board as `.dshboard` (format2 is gzip-compressed JSON with referenced local images, instance and group identifiers and arrangement metadata; select "Include data" to retain content and state; import validates every resource before creating the board, and format1 remains readable) |
-| Session tools | The agent lists, writes, places widgets and pushes data; `widget_show` draws one in the answer. All seven tools are registered once at session start, and `widget_catalog`'s `expose` records the tools named in the turn |
+| Session tools & action cards | The agent lists, writes, places widgets and pushes data; `widget_show` renders one inline with shortcuts to pin or float it. On DeepSeek Harness 0.2.3+, when personalized recommendations are enabled, the agent can attach an action card at the end of a reply so you can add a proposed widget with one click |
+| Right sidebar & floating | Pin any board widget into the right sidebar or open it as a floating window from the right-sidebar guide, session panel, inline preview, or action card; docked tabs restore with the session |
+| Session panel section | Browse active board widgets from the conversation session panel, see the card count, pin or float cards directly, and get an unread indicator dot while the panel is collapsed |
 | `widgetBoard` service | Other plugins register widgets, data sources, actions, host capabilities and markets |
 
 <hr>
@@ -145,7 +147,7 @@ The full rules are in [docs/provider.md](docs/provider.md).
 
 ## Status
 
-In development; 0.1.6 is on npm. Pinning to the right sidebar, the standalone widget library page and widget version history rollback are still to come.
+In development; 0.1.6 is on npm and now tracks DeepSeek Harness 0.2.3 (right-sidebar pinning & floating windows, session panel section & unread indicator, action cards, trailing sidebar badge, plugin icon & bilingual metadata, and synced volatile config). The standalone widget library page and widget version history rollback are still to come.
 
 ## License
 

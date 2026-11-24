@@ -339,3 +339,234 @@ export function onSessionEvent(
   }
   return off as () => void
 }
+
+/**
+ * 按可选依赖挂载一段宿主副作用：缺少 `ctx.inject` 时直接跳过，卸载时同时回收子作用域与副作用（D11）。
+ *
+ * @param context - 宿主或浏览器上下文。
+ * @param deps - 要等待的服务名列表。
+ * @param callback - 依赖就绪后执行，可返回一个释放函数。
+ * @returns 统一的释放函数。
+ */
+export function injectOptional(
+  context: unknown,
+  deps: readonly string[],
+  callback: (scoped: unknown) => (() => void) | void,
+): () => void {
+  if (typeof context !== 'object' || context === null) return () => {}
+  const inject = (context as { inject?: (services: readonly string[], fn: (scoped: unknown) => void) => unknown }).inject
+  if (typeof inject !== 'function') return () => {}
+  const disposers: Array<() => void> = []
+  let disposed = false
+  const fork = inject.call(context, deps, (scoped: unknown) => {
+    const release = callback(scoped)
+    if (typeof release !== 'function') return
+    if (disposed) {
+      release()
+      return
+    }
+    const effect = (scoped as { effect?: (fn: () => () => void) => unknown }).effect
+    if (typeof effect === 'function') {
+      effect.call(scoped, () => release)
+    } else {
+      disposers.push(release)
+    }
+  }) as { dispose?: () => void } | undefined
+  return () => {
+    if (disposed) return
+    disposed = true
+    if (typeof fork?.dispose === 'function') fork.dispose()
+    for (const release of disposers.splice(0).reverse()) release()
+  }
+}
+
+/** 从宿主上下文可选读取一项服务：服务缺席时返回 `undefined`（D11）。 */
+function optionalHostService<T>(context: unknown, name: string): T | undefined {
+  if (typeof context !== 'object' || context === null) return undefined
+  const get = (context as { get?: (key: string) => unknown }).get
+  if (typeof get !== 'function') return undefined
+  return get.call(context, name) as T | undefined
+}
+
+/** 宿主的工作目录服务名：记录经 worktree 等宿主操作切换后的会话当前目录（DSH 0.2.3）。 */
+export const HOST_WORKING_DIRECTORY_SERVICE = 'workingDirectory'
+
+/** 宿主的工作目录服务里本插件用到的那一面。 */
+export interface HostWorkingDirectory {
+  /** 读取该会话已提交的当前工作目录（不碰磁盘）。 */
+  get(session: unknown): string
+}
+
+/**
+ * 宿主的工作目录服务；旧宿主或未安装该服务时返回 `undefined`（D11）。
+ *
+ * @param context - 宿主交给插件 `apply` 的上下文。
+ * @returns 工作目录服务，或 `undefined`。
+ */
+export function workingDirectoryOf(context: unknown): HostWorkingDirectory | undefined {
+  const service = optionalHostService<Partial<HostWorkingDirectory>>(context, HOST_WORKING_DIRECTORY_SERVICE)
+  return service !== undefined && typeof service.get === 'function' ? service as HostWorkingDirectory : undefined
+}
+
+/**
+ * 浏览器侧从 Host 同步过来的单个 volatile 配置引用（DSH 0.2.3 `@deepseek-ai/dsh-client-config`）。
+ *
+ * `get()` 读取当前冻结值；`getSnapshot`/`subscribe` 兼容 `useSyncExternalStore`。字段可能读到
+ * `undefined`（例如旧宿主或非 owner Peer 未下发该值），读取方每次都提供默认值。
+ */
+export interface SyncedConfigRef<T> {
+  get(): T | undefined
+  getSnapshot?(): T | undefined
+  subscribe?(listener: () => void): () => void
+}
+
+/** 组件看板浏览器半边从 Host 同步过来的实时配置。 */
+export interface WidgetBoardSyncedConfig {
+  readonly enabled?: SyncedConfigRef<boolean>
+}
+
+/**
+ * 读一个浏览器侧同步配置项；宿主未下发或引用缺席时返回回退值（D11）。
+ *
+ * @param ref - 同步配置引用（或普通值）。
+ * @param fallback - 缺席时的默认值。
+ * @returns 当前生效的值。
+ */
+export function readSyncedConfig<T>(ref: SyncedConfigRef<T> | T | undefined, fallback: T): T {
+  if (ref === undefined) return fallback
+  if (typeof ref === 'object' && ref !== null && typeof (ref as { get?: unknown }).get === 'function') {
+    const value = (ref as SyncedConfigRef<T>).get()
+    return value === undefined ? fallback : value
+  }
+  return ref as T
+}
+
+/** 浏览器端模块加载器服务里用来判断宿主是否托管 `meta.stylesheets` 的那一面（DSH 0.2.3）。 */
+export interface HostClientModules {
+  activeRecords?(): readonly unknown[]
+  subscribeModules?(listener: () => void): () => void
+}
+
+/**
+ * 浏览器端模块加载器服务；旧宿主或演示页中不存在时返回 `undefined`（D11）。
+ *
+ * @param context - 浏览器根上下文。
+ * @returns 模块加载器服务，或 `undefined`。
+ */
+export function clientModulesOf(context: unknown): HostClientModules | undefined {
+  return optionalHostService<HostClientModules>(context, 'modules')
+}
+
+/** 浏览器端布局控制器服务（`ctx.layout`）里本插件用到的那一面。 */
+export interface HostClientLayout {
+  readonly panelInfo?: {
+    getSnapshot(): { readonly activePanelId: string | null }
+    subscribe(listener: () => void): () => void
+  }
+  /** 选中中栏全局面板，或传入 `null` 回到当前会话。 */
+  selectPanel(panelId: string | null): void
+}
+
+/**
+ * 浏览器端布局控制器；缺席时返回 `undefined`（D11）。
+ *
+ * @param context - 浏览器根上下文。
+ * @returns 布局控制器，或 `undefined`。
+ */
+export function layoutOf(context: unknown): HostClientLayout | undefined {
+  const layout = optionalHostService<Partial<HostClientLayout>>(context, 'layout')
+  return layout !== undefined && typeof layout.selectPanel === 'function' ? layout as HostClientLayout : undefined
+}
+
+/** 浏览器端语言注册表（`ctx.locale`）里本插件用到的那一面。 */
+export interface HostClientLocale {
+  register(ns: string, dicts: Record<string, Record<string, string>>): () => void
+  getLocale?(): { readonly active: string }
+}
+
+/**
+ * 浏览器端语言服务；缺席时返回 `undefined`（D11）。
+ *
+ * @param context - 浏览器根上下文。
+ * @returns 语言服务，或 `undefined`。
+ */
+export function localeOf(context: unknown): HostClientLocale | undefined {
+  const locale = optionalHostService<Partial<HostClientLocale>>(context, 'locale')
+  return locale !== undefined && typeof locale.register === 'function' ? locale as HostClientLocale : undefined
+}
+
+/** 右侧栏打开资源或正文的目标宿主：停靠在右栏或弹出为独立浮窗。 */
+export type SidebarRightDestination = 'sidebar' | 'float'
+
+/** 右侧栏引导页里的一个入口卡片声明（`icon` 须为图标组件函数，而非已构造的元素对象）。 */
+export interface HostSidebarRightGuideEntry {
+  readonly id: string
+  readonly order: number
+  readonly title: () => string
+  readonly description?: () => string
+  readonly icon?: (props: { readonly size?: number }) => unknown
+}
+
+/** 右侧栏标签页类型的静态定义（出处：`dsh-client-ui-sidebar-right`）。 */
+export interface HostSidebarRightTabDefinition {
+  readonly id: string
+  readonly kind: string
+  readonly multiple?: boolean
+  readonly keepMounted?: boolean
+  readonly patterns?: readonly string[]
+  readonly priority?: 'extension' | 'builtin' | 'fallback'
+  readonly canOpen?: (address: string) => boolean
+  readonly title: (address: string) => string
+  readonly guide?: readonly HostSidebarRightGuideEntry[]
+}
+
+/** 右侧栏标签页类型注册表（`ctx.sidebarRightTabs`）。 */
+export interface HostSidebarRightTabs {
+  register(definition: HostSidebarRightTabDefinition): () => void
+}
+
+/** 右侧栏导航控制器（`ctx.sidebarRight`）。 */
+export interface HostSidebarRight {
+  readonly mounted?: {
+    getSnapshot(): string | undefined
+    subscribe(listener: () => void): () => void
+  }
+  openResource(address: string, options?: {
+    readonly kind?: string
+    readonly params?: unknown
+    readonly destination?: SidebarRightDestination
+    readonly preferNewPane?: boolean
+    readonly revealIfOpened?: boolean
+  }): void
+  openTab(kind: string, options?: {
+    readonly params?: unknown
+    readonly preferNewPane?: boolean
+    readonly revealIfOpened?: boolean
+  }): void
+  isExpanded?(): boolean
+  toggleExpanded?(): void
+}
+
+/**
+ * 右侧栏标签页类型注册表；宿主未加载右侧栏时返回 `undefined`（D11）。
+ *
+ * @param context - 浏览器根上下文。
+ * @returns 标签页类型注册表，或 `undefined`。
+ */
+export function sidebarRightTabsOf(context: unknown): HostSidebarRightTabs | undefined {
+  const tabs = optionalHostService<Partial<HostSidebarRightTabs>>(context, 'sidebarRightTabs')
+  return tabs !== undefined && typeof tabs.register === 'function' ? tabs as HostSidebarRightTabs : undefined
+}
+
+/**
+ * 右侧栏导航控制器；宿主未加载右侧栏时返回 `undefined`（D11）。
+ *
+ * @param context - 浏览器根上下文。
+ * @returns 右侧栏控制器，或 `undefined`。
+ */
+export function sidebarRightOf(context: unknown): HostSidebarRight | undefined {
+  const sidebar = optionalHostService<Partial<HostSidebarRight>>(context, 'sidebarRight')
+  return sidebar !== undefined && typeof sidebar.openResource === 'function' && typeof sidebar.openTab === 'function'
+    ? sidebar as HostSidebarRight
+    : undefined
+}

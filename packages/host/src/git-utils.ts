@@ -5,7 +5,7 @@
  * 都只在这里实现一次，复制它们就是抄来的代码（jscpd）。
  */
 import { execFile } from 'node:child_process'
-import type { DataSourceRegistration, HostSessions, HostWorkspaceRegistry, InstanceFace } from '@dsh-widget-board/contracts'
+import type { DataSourceRegistration, HostSessions, HostWorkingDirectory, HostWorkspaceRegistry, InstanceFace } from '@dsh-widget-board/contracts'
 import { WIDGET_BOARD_API_VERSION } from '@dsh-widget-board/contracts'
 
 /** Git 命令的超时，毫秒：读不动就当这一拍没有结果。 */
@@ -16,33 +16,52 @@ export const GIT_COMMAND_MAX_BUFFER = 2 * 1024 * 1024
 
 /** 读哪个仓库目录要读的东西；每项都可能缺席，缺席时按兜底走（D11）。 */
 export interface RepoCwdDeps {
-  /** 宿主的会话服务；读当前活跃会话的工作目录。 */
+  /** 宿主的会话服务；读当前活跃会话。 */
   sessions?: () => HostSessions | undefined
+  /** 宿主的工作目录服务（DSH 0.2.3）；优先取经 worktree 移动后的当前目录。 */
+  workingDirectory?: () => HostWorkingDirectory | undefined
   /** 宿主的工作区登记表；读第一个工作区的目录。 */
   workspaces?: () => HostWorkspaceRegistry | undefined
   /** 前两处都没有时用的目录。 */
   defaultCwd?: string
 }
 
+/** 读一条活跃会话当前生效的工作目录：有 `workingDirectory` 服务时优先它，否则退回会话头里的原始目录。 */
+function sessionCwdOf(session: { id: string, header?: { cwd?: string } }, workingDirectory: HostWorkingDirectory | undefined): string | undefined {
+  if (workingDirectory !== undefined) {
+    try {
+      const moved = workingDirectory.get(session)
+      if (typeof moved === 'string' && moved.trim() !== '') return moved.trim()
+    } catch {
+      // 该会话尚未准备投影或服务正在拆除时回退到会话头的原始目录（D11）。
+    }
+  }
+  const initial = session.header?.cwd
+  return typeof initial === 'string' && initial.trim() !== '' ? initial.trim() : undefined
+}
+
 /**
  * 这张卡要读哪个仓库目录。
  *
- * 卡片自己填的 `cwd` 最优先；没填时取最后一个有工作目录的活跃会话；再没有取第一个工作区；
- * 都没有就用宿主进程的当前目录。
+ * 卡片自己填的 `cwd` 最优先；没填时取最后一个有工作目录的活跃会话（优先读宿主 `workingDirectory`
+ * 记录的当前目录，支持 worktree 切换）；再没有取第一个工作区；都没有就用宿主进程的当前目录。
  *
  * @param instance - 读这张卡片。
- * @param deps - 会话、工作区与兜底目录。
+ * @param deps - 会话、工作目录服务、工作区与兜底目录。
  * @returns 目标目录。
  */
 export function resolveRepoCwd(instance: InstanceFace, deps: RepoCwdDeps): string {
   const pinned = instance.props?.cwd
   if (typeof pinned === 'string' && pinned.trim() !== '') return pinned.trim()
   const sessions = deps.sessions?.()
+  const workingDirectory = deps.workingDirectory?.()
   const live = sessions?.list()
   if (Array.isArray(live)) {
     for (let index = live.length - 1; index >= 0; index -= 1) {
-      const cwd = live[index]?.header?.cwd
-      if (typeof cwd === 'string' && cwd.trim() !== '') return cwd.trim()
+      const session = live[index]
+      if (session === undefined) continue
+      const cwd = sessionCwdOf(session, workingDirectory)
+      if (cwd !== undefined) return cwd
     }
   }
   const workspaces = deps.workspaces?.()

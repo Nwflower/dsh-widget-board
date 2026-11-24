@@ -11,22 +11,39 @@ export function rootFontSize(): number {
 }
 
 /**
- * 跟着自己的盒子变宽变窄。
+ * 跟着自己的盒子量宽和高：右侧栏单卡查看器与会话内联视图共用这一份观察器。
  *
- * @returns 一个挂到容器上的 ref 与当前宽度（像素）；容器还没挂上时宽度是 0。
+ * @returns 挂到容器上的 ref 与当前宽高（像素）；容器还没挂上时为 0。
  */
-export function useWidth(): { ref: (node: HTMLDivElement | null) => void, width: number } {
+export function useBoxSize(): { ref: (node: HTMLDivElement | null) => void, width: number, height: number } {
   const [node, setNode] = useState<HTMLDivElement | null>(null)
-  const [width, setWidth] = useState(0)
+  const [box, setBox] = useState<{ width: number, height: number }>({ width: 0, height: 0 })
   useEffect(() => {
     if (node === null) return
-    const update = (): void => { setWidth(node.getBoundingClientRect().width) }
+    const update = (): void => {
+      const rect = node.getBoundingClientRect()
+      setBox((previous) => (
+        previous.width === rect.width && previous.height === rect.height
+          ? previous
+          : { width: rect.width, height: rect.height }
+      ))
+    }
     update()
     const observer = new ResizeObserver(update)
     observer.observe(node)
     return () => { observer.disconnect() }
   }, [node])
-  return { ref: setNode, width }
+  return { ref: setNode, width: box.width, height: box.height }
+}
+
+/**
+ * 跟着自己的盒子变宽变窄。
+ *
+ * @returns 一个挂到容器上的 ref 与当前宽度（像素）；容器还没挂上时宽度是 0。
+ */
+export function useWidth(): { ref: (node: HTMLDivElement | null) => void, width: number } {
+  const { ref, width } = useBoxSize()
+  return { ref, width }
 }
 
 /**

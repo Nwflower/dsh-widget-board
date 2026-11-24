@@ -5,6 +5,7 @@
  * 握手时递进去，之后宿主换主题、换语言或系统改动画偏好时再推一次。解析在一处，推给每张卡片。
  */
 import type { MotionLevel } from '@dsh-widget-board/contracts'
+import { localeOf } from '@dsh-widget-board/contracts'
 import tokens from '@dsh-widget-board/contracts/tokens.json'
 import { activeLang } from './copy'
 
@@ -78,6 +79,10 @@ export function watchTheme(context: unknown, onChange: (theme: ShellTheme) => vo
   if (theme !== undefined && typeof on === 'function') {
     const off = on.call(context, 'theme/change', fire)
     if (typeof off === 'function') disposers.push(off as () => void)
+  }
+  if (localeOf(context) !== undefined && typeof on === 'function') {
+    const offLocale = on.call(context, 'locale/change', fire)
+    if (typeof offLocale === 'function') disposers.push(offLocale as () => void)
   }
   for (const query of ['(prefers-color-scheme: dark)', '(prefers-reduced-motion: reduce)']) {
     const media = window.matchMedia(query)

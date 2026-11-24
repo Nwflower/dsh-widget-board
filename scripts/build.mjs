@@ -65,12 +65,27 @@ const CLIENT_BASELINE = [
 const HOST_NODE_PACKAGES = ['@deepseek-ai/*', 'sharp']
 
 /**
- * 加载器工厂的包装：`require` 解析宿主提供的包，产物的 `module.exports` 就是加载器拿到的插件导出。
+ * 加载器工厂的包装：`require` 解析宿主提供的包，产物的 `module.exports` 就是加载器拿到的插件导出；
+ * `meta.stylesheets` 向 DSH 0.2.3 `ui-renderer` 声明共享压缩样式表，与兜底 `mountStyle()` 共用同一份文本。
  */
-const FACTORY_OPEN = `/**
+const CLIENT_STYLE_PATH = 'packages/client/src/style.css'
+
+/** 收集并压缩浏览器半边的全部外壳样式表。 */
+async function compileClientStylesheet() {
+  const dir = path.join(ROOT, 'packages', 'client', 'src')
+  const files = JSON.parse(fs.readFileSync(path.join(dir, 'style-files.json'), 'utf8'))
+  const joined = files.map((file) => fs.readFileSync(path.join(dir, file), 'utf8')).join('\n')
+  const { code } = await esbuild.transform(joined, { loader: 'css', minify: true })
+  return code
+}
+
+function clientFactoryOpen(cssText) {
+  return `/**
  * ${PACKAGE.name} — ${PACKAGE.description}
  * GENERATED FILE — 不要编辑。源码在 packages/client/src/，由 \`npm run build\` 打包。
  */
+(() => {
+var __dshWidgetBoardCss = ${JSON.stringify(cssText)};
 window.__ModuleLoader__.load({
   id: ${JSON.stringify(PACKAGE.name)},
   factory: (require) => {
@@ -79,9 +94,19 @@ window.__ModuleLoader__.load({
     // 加载器给的 require 带一个 async：按需加载的分包经它去取（源码编辑器那一份，D2）。
     // 加载器不把这个 require 交给插件的 apply，只能在工厂执行时记下来。
     globalThis.__dshWidgetBoardRequire = require`
+}
+
 const FACTORY_CLOSE = `    return module.exports
   },
-})`
+  meta: () => ({
+    stylesheets: {
+      ${JSON.stringify(CLIENT_STYLE_PATH)}: {
+        text: () => __dshWidgetBoardCss,
+      },
+    },
+  }),
+})
+})()`
 
 /**
  * 一个按需加载的分包的包装：源码面板进入高级模式时才去取它。
@@ -201,8 +226,39 @@ function writeAtomic(file, text) {
   fs.renameSync(temporary, file)
 }
 
-/** 浏览器半边。 */
+/** 浏览器半边：样式只在闭包顶层保留一份压缩文本，同时供 `meta.stylesheets` 与旧宿主兜底读取。 */
 async function buildClientHalf() {
+  const cssText = await compileClientStylesheet()
+  const styleEntry = path.join(ROOT, 'packages', 'client', 'src', 'style.ts')
+  const reuseClientCss = {
+    name: 'reuse-client-css',
+    setup(build) {
+      build.onLoad({ filter: /[\\/]packages[\\/]client[\\/]src[\\/]style\.ts$/ }, (args) => {
+        if (path.resolve(args.path) !== path.resolve(styleEntry)) return null
+        return {
+          loader: 'ts',
+          contents: `
+import { PACKAGE_NAME, clientModulesOf } from '@dsh-widget-board/contracts'
+declare const __dshWidgetBoardCss: string
+export const CLIENT_STYLESHEET_PATH = ${JSON.stringify(CLIENT_STYLE_PATH)}
+export const CLIENT_STYLESHEET = __dshWidgetBoardCss
+export function mountStyle(): () => void {
+  const element = document.createElement('style')
+  element.dataset.plugin = PACKAGE_NAME
+  element.dataset.path = CLIENT_STYLESHEET_PATH
+  element.textContent = CLIENT_STYLESHEET
+  document.head.append(element)
+  return () => element.remove()
+}
+export function ensureStyle(context: unknown): () => void {
+  if (typeof clientModulesOf(context)?.activeRecords === 'function') return () => {}
+  return mountStyle()
+}
+`,
+        }
+      })
+    },
+  }
   const code = await output({
     entryPoints: [path.join(ROOT, 'packages', 'client', 'src', 'entry.ts')],
     outfile: path.join(LIB, 'client.js'),
@@ -215,7 +271,8 @@ async function buildClientHalf() {
     external: HOST_CLIENT_PACKAGES,
     jsx: 'automatic',
     loader: { '.css': 'text' },
-    banner: { js: FACTORY_OPEN },
+    plugins: [reuseClientCss],
+    banner: { js: clientFactoryOpen(cssText) },
     footer: { js: FACTORY_CLOSE },
   }, '.js')
   checkClientBoundary(code)

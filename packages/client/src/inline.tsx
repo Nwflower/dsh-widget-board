@@ -10,17 +10,18 @@
  */
 import { createElement, useCallback, useEffect, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import type { BoardInstance, ToolViewProps, WidgetNotification, WidgetSummary } from '@dsh-widget-board/contracts'
+import type { BoardInstance, ToolViewProps } from '@dsh-widget-board/contracts'
+import { sidebarRightOf } from '@dsh-widget-board/contracts'
 import tokens from '@dsh-widget-board/contracts/tokens.json'
 import { CardSurface } from './card-surface'
 import { CARD_CLIP } from './card-shell'
-import { isChinese, t } from './copy'
+import { t } from './copy'
 import { showOf, textOf } from './inline-value'
-import { notificationStore, noticeOf } from './notifications'
 import { frameHostOf } from './page-frames'
 import { saveInstanceState } from './snapshot'
 import { mergeState } from './state-merge'
 import { useTheme, useWidth } from './view-hooks'
+import { openCardInRightSidebar, pushCardNotification } from './workspace-live'
 
 /** 内联盒子的初始高度，按尺寸族给一档像素。 */
 const START_HEIGHT: Record<string, number> = { s: 170, m: 200, l: 240, wide: 260, xl: 300 }
@@ -90,16 +91,6 @@ export function InlineWidget({ context, phase, block }: InlineViewProps): ReactN
     await saveInstanceState(id, patch)
   }, [detached, shown?.state])
 
-  const onNotify = useCallback((instance: BoardInstance, widget: WidgetSummary, notification: WidgetNotification): void => {
-    const widgetTitle = isChinese() ? widget.title.zh : widget.title.en
-    notificationStore.push({
-      instanceId: instance.id,
-      widgetId: instance.widget,
-      widgetTitle,
-      ...noticeOf(notification, widgetTitle),
-    })
-  }, [])
-
   if (shown === undefined) {
     const text = phase === 'result' ? textOf(block.content) : undefined
     return createElement('p', { className: 'dsh-widget-board__inline-note' }, text ?? (phase === 'result' ? t('inlineEmpty') : t('inlinePreparing')))
@@ -121,8 +112,9 @@ export function InlineWidget({ context, phase, block }: InlineViewProps): ReactN
     '--w-motion-fast': TOKENS.motion.fast,
     '--w-motion-ease-standard': TOKENS.motion['ease-standard'],
   } as CSSProperties
+  const canPin = !detached && sidebarRightOf(context) !== undefined
 
-  return createElement(
+  const card = createElement(
     'div',
     {
       ref,
@@ -140,11 +132,41 @@ export function InlineWidget({ context, phase, block }: InlineViewProps): ReactN
         theme,
         frames,
         onState,
-        onNotify,
+        onNotify: pushCardNotification,
         paused: false,
         inline: { family: shown.family, detached },
         onHeight,
       }),
     ),
+  )
+
+  if (!canPin) return card
+
+  return createElement(
+    'div',
+    { className: 'dsh-widget-board__inline-wrap' },
+    createElement(
+      'div',
+      { className: 'dsh-widget-board__inline-bar' },
+      createElement(
+        'button',
+        {
+          type: 'button',
+          className: 'dsh-widget-board__sidebar-btn',
+          onClick: () => { openCardInRightSidebar(context, shown.id, 'sidebar') },
+        },
+        t('openInSidebar'),
+      ),
+      createElement(
+        'button',
+        {
+          type: 'button',
+          className: 'dsh-widget-board__sidebar-btn',
+          onClick: () => { openCardInRightSidebar(context, shown.id, 'float') },
+        },
+        t('openFloating'),
+      ),
+    ),
+    card,
   )
 }

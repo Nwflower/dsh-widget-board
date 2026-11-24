@@ -1,6 +1,7 @@
 /**
  * 契约层总出口（D1、D3、D5、D7、D10、D16、D17、D21、D31）：集中导出宿主半边、浏览器半边与组件运行时共用的全部协议类型、常量与校验器。
  */
+export * from './action-card'
 export * from './board'
 export * from './bridge'
 export * from './content'

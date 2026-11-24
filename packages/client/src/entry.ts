@@ -1,12 +1,18 @@
 /**
- * 浏览器半边入口（D1、D3、D17）：挂载外壳样式表、全页握手中心、侧栏与中栏插槽、会话工具视图、本地主题切换能力及客户端 `widgetBoard` 服务。
+ * 浏览器半边入口（D1、D3、D17）：同步宿主配置、挂载外壳样式表、全页握手中心、侧栏与中栏插槽、
+ * 右侧栏停靠/浮窗标签页、会话面板分栏、操作卡片正文、会话工具视图、本地主题切换能力及客户端 `widgetBoard` 服务。
  */
 import type { Context } from '@deepseek-ai/cordis'
+import type { WidgetBoardSyncedConfig } from '@dsh-widget-board/contracts'
 import { PACKAGE_NAME, WIDGET_BOARD_SERVICE_NAME } from '@dsh-widget-board/contracts'
+import { registerActionCards } from './action-cards'
 import { createClientService } from './native'
 import { installFrameHost } from './page-frames'
 import { registerPanel } from './panel'
-import { mountStyle } from './style'
+import { registerSessionPanel } from './session-panel'
+import { registerSidebarRight } from './sidebar-right'
+import { ensureStyle } from './style'
+import { bindSyncedConfig } from './synced-config'
 import { installThemeCapability } from './theme-switch'
 import { registerToolView } from './toolview'
 
@@ -20,15 +26,23 @@ export const name = PACKAGE_NAME
 export const inject = ['slots']
 
 /**
- * 浏览器半边：样式表、侧栏入口与看板页，以及给其他插件的 `widgetBoard` 服务（D17）。
+ * 浏览器半边：同步配置、样式表、面板、右侧栏、会话面板、操作卡片、工具视图及 `widgetBoard` 服务（D17）。
  *
  * @param ctx - 浏览器半边的根上下文。
+ * @param config - 宿主由 Host 侧 `.volatile()` 字段自动同步下发的配置（旧宿主可能省略）。
  */
-export function apply(ctx: Context): void {
-  ctx.effect(() => mountStyle(), 'widget-board: stylesheet')
-  // 握手中心整页共用：看板、会话里的工具视图与自检都经它握手（D3）。
+export function apply(ctx: Context, config?: WidgetBoardSyncedConfig): void {
+  ctx.effect(() => bindSyncedConfig(config), 'widget-board: synced config')
+  ctx.effect(() => ensureStyle(ctx), 'widget-board: stylesheet')
+  // 握手中心整页共用：看板、右侧栏、会话工具视图与自检都经它握手（D3）。
   ctx.effect(() => installFrameHost(), 'widget-board: page frame host')
   ctx.effect(() => registerPanel(ctx), 'widget-board: sidebar row and board page')
+  // 右侧栏停靠与浮窗小组件（DSH 0.2.3；旧宿主缺少该服务时静默跳过）。
+  ctx.effect(() => registerSidebarRight(ctx), 'widget-board: right sidebar tabs')
+  // 会话面板分栏、计数与开关提醒角标（DSH 0.2.3；旧宿主缺少该插槽时静默跳过）。
+  ctx.effect(() => registerSessionPanel(ctx), 'widget-board: session panel')
+  // 回答下方的操作卡片正文（DSH 0.2.3；旧宿主缺少该服务时静默跳过）。
+  ctx.effect(() => registerActionCards(ctx), 'widget-board: action cards')
   // 会话里 `widget_show` 与 `widget_define` 的结果直接画出组件（D9）。
   ctx.effect(() => registerToolView(ctx), 'widget-board: tool views')
   // 主题能力在浏览器侧接管：组件按下开关时，整页的新配色从卡片里的那一点展开（D29）。

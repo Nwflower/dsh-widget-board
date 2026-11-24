@@ -1,0 +1,17 @@
+[
+  "board.css",
+  "tabs.css",
+  "board-management/management.css",
+  "settings.css",
+  "editor.css",
+  "editor-panels.css",
+  "composer.css",
+  "dock.css",
+  "library.css",
+  "inline.css",
+  "tool.css",
+  "badge.css",
+  "composer/source.css",
+  "surfaces.css",
+  "visual.css"
+]

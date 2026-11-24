@@ -21,7 +21,54 @@ export const SETTINGS_SECTION_LABEL: SlotLabel = () => '看板'
 
 /**
  * 侧栏行的标签。外壳每次读它都重新调用，所以语言切换不需要重新注册。
- *
- * 目前只有中文：宿主的多语言服务接入在 PLAN 步骤 6 与页面文案一起做。
  */
 export const PANEL_LABEL: SlotLabel = () => '看板'
+
+/** 右侧栏「看板速览」页面标签页的实现 id 与类型名（D1）。 */
+export const WIDGET_BOARD_RIGHT_TAB_ID = 'dsh-widget-board/board'
+export const WIDGET_BOARD_RIGHT_TAB_KIND = 'widget-board'
+
+/** 右侧栏单张卡片查看器标签页的实现 id 与类型名（D1）。 */
+export const WIDGET_CARD_RIGHT_TAB_ID = 'dsh-widget-board/card'
+export const WIDGET_CARD_RIGHT_TAB_KIND = 'widget-card'
+
+/** 右侧栏单张卡片的资源地址前缀与匹配 glob。 */
+export const WIDGET_CARD_RESOURCE_PREFIX = 'dsh-resource://widget-board/card/'
+export const WIDGET_CARD_RESOURCE_PATTERN = 'dsh-resource://widget-board/card/**'
+
+/**
+ * 拼出一张卡片在右侧栏里的资源地址。
+ *
+ * @param instanceId - 卡片实例 id。
+ * @returns `dsh-resource://widget-board/card/<id>` 地址。
+ */
+export function widgetCardResourceAddress(instanceId: string): string {
+  return `${WIDGET_CARD_RESOURCE_PREFIX}${encodeURIComponent(instanceId)}`
+}
+
+/**
+ * 从右侧栏卡片资源地址里取出卡片实例 id。
+ *
+ * @param address - 资源地址。
+ * @returns 卡片实例 id；不匹配本插件前缀或为空时返回 `undefined`。
+ */
+export function widgetCardIdFromAddress(address: string): string | undefined {
+  if (!address.startsWith(WIDGET_CARD_RESOURCE_PREFIX)) return undefined
+  const raw = address.slice(WIDGET_CARD_RESOURCE_PREFIX.length)
+  if (raw === '' || raw.includes('/')) return undefined
+  try {
+    const decoded = decodeURIComponent(raw).trim()
+    return decoded === '' ? undefined : decoded
+  } catch {
+    // 非法百分号编码按不可识别地址拒绝，不抛给路由分派器（D11）。
+    return undefined
+  }
+}
+
+/** 会话面板里「组件看板」分栏的 id 与排位（排在后台任务 300 之后，D1）。 */
+export const SESSION_PANEL_SECTION_ID = 'widget-board'
+export const SESSION_PANEL_SECTION_ORDER = 350
+
+/** 会话面板开关上未读提醒圆点的 id 与排位（排在后台任务蓝点 20 之上、forge 红点 100 之下）。 */
+export const SESSION_PANEL_INDICATOR_ID = 'widget-board.unread'
+export const SESSION_PANEL_INDICATOR_ORDER = 30

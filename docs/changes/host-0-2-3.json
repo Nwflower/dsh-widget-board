@@ -1,0 +1,8 @@
+{
+  "at": "2026-11-24",
+  "group": "new",
+  "order": 0,
+  "external": true,
+  "zh": "适配并接入 DeepSeek Harness 0.2.3 的全部新扩展能力：支持将任意看板小组件以 dsh-resource://widget-board/card/<id> 固定到右侧栏或弹出为独立浮窗（并在右侧栏引导页和会话内联视图提供快捷入口）；新增会话面板「组件看板」分栏、标题尾部卡片计数与收起态未读提醒圆点；接入双端操作卡片（widget_board_place）与受个性化推荐开关控制的推荐技能，支持在回答下方一键将提议的小组件添加到看板并固定到右侧栏；侧栏未读计数迁移至 sidebar.panellist.trailing 行尾插槽并支持双语面板标题；补充插件管理页所需的 icon.svg、locale/zh.json 与 locale/en.json 及 manifestVersion；客户端构建通过模块 meta.stylesheets 交由宿主统一托管样式表，支持 Host 到 Client 的 volatile 配置实时同步、locale/change 语言切换广播、设置页与插件详情页双栖跳转，以及工作目录服务 workingDirectory 跟随（支持 worktree 切换）与 $DSH_HOME 波浪号路径展开。",
+  "en": "Adapt to and adopt DeepSeek Harness 0.2.3 capabilities: pin any board widget into the right sidebar or open it as a floating window via dsh-resource://widget-board/card/<id> (with guide entry and inline shortcuts); add a Widget board section, card count, and collapsed unread indicator dot to the conversation session panel; integrate host and client action cards (widget_board_place) plus a personalized recommendation skill so replies can offer one-click card placement and pinning; migrate the sidebar unread counter to sidebar.panellist.trailing with bilingual labels; ship icon.svg, locale/zh.json, locale/en.json, and dsh.manifestVersion for the plugin manager; publish client styles through module meta.stylesheets for host-managed DocumentStyles with legacy fallback, sync volatile enabled config from host to client, broadcast locale/change updates to widget iframes, support navigating back to the board from both Settings and Plugin Manager pages, follow the host workingDirectory service across worktree switches, and expand tilde prefixes in DSH_HOME."
+}

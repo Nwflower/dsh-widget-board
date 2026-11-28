@@ -1,0 +1,8 @@
+{
+  "at": "2026-11-28",
+  "group": "improvements",
+  "order": 0,
+  "external": true,
+  "zh": "跟进 DeepSeek Harness 0.2.3-alpha.3：升级客户端运行时至 React 19.3 与 Node 24.22.3+ 基线，同步调整 DOM 布尔属性与模块外部依赖表；按新版会话面板角标协议自绘 6×6 圆形未读点与背景色外圈，修复侧栏行尾未读徽标归零时仍占位显示的样式问题，并为正圆与胶囊控件补齐 corner-shape: round 及宿主发丝线边框宽度适配；完善右侧栏刷新快捷键无障碍属性与操作卡片请求未送达时的错误提示；用量汇总优先通过宿主 sessionPersistence 与 revision 令牌增量读取（兼容 SQLite 每事件一行会话存储）并统一展开 $DSH_HOME 波浪号路径；只读查询工具声明并发安全标记。",
+  "en": "Track DeepSeek Harness 0.2.3-alpha.3: upgrade the client runtime to React 19.3 and Node 24.22.3+, updating boolean DOM attributes and client module externals; self-style the 6x6 session-panel unread indicator dot with its cutout ring, fix the hidden state of the trailing sidebar badge when unread count reaches zero, and pair round/pill controls with corner-shape: round and host hairline borders; forward right-sidebar refresh shortcut hints and surface transport failures on action cards; aggregate historical usage via host sessionPersistence and revision tokens (supporting SQLite per-event session storage) with tilde expansion for DSH_HOME; mark read-only query tools as concurrency-safe."
+}

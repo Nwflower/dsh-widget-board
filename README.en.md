@@ -46,7 +46,7 @@ Every widget runs in its own sandboxed iframe: a strict CSP, no network and no c
 
 ## Install
 
-Requires DeepSeek Harness `>= 0.2.2-rc.2` and Node.js `>= 24.9.0`.
+Requires DeepSeek Harness `>= 0.2.3-alpha.3` and Node.js `^24.22.3 || >= 26.13.1`.
 
 ```sh
 dsh plugin add dsh-widget-board
@@ -147,7 +147,7 @@ The full rules are in [docs/provider.md](docs/provider.md).
 
 ## Status
 
-In development; 0.1.6 is on npm and now tracks DeepSeek Harness 0.2.3 (right-sidebar pinning & floating windows, session panel section & unread indicator, action cards, trailing sidebar badge, plugin icon & bilingual metadata, and synced volatile config). The standalone widget library page and widget version history rollback are still to come.
+In development; 0.1.6 is on npm and now tracks DeepSeek Harness 0.2.3-alpha.3 (React 19.3 client runtime, right-sidebar pinning & floating windows, session panel section & self-styled unread indicator, action cards, trailing sidebar badge, plugin icon & bilingual metadata, synced volatile config, SQLite session persistence usage aggregation, and concurrency-safe read tools). The standalone widget library page and widget version history rollback are still to come.
 
 ## License
 

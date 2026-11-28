@@ -259,7 +259,7 @@ export const SnapshotSurface = forwardRef<SnapshotSurfaceHandle, SnapshotSurface
         title={title}
         data-placement={placement}
         style={{ width: `${String(size.w)}px`, height: `${String(size.h)}px` }}
-        {...(inert ? { inert: '' } : {})}
+        inert={inert || undefined}
       />
       {failure === null ? null : <p className="dsh-widget-board__snapshot-failure" role="status">{failure}</p>}
     </>

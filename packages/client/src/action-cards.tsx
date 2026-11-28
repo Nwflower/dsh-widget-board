@@ -30,6 +30,7 @@ const ACTION_CARD_DICTS: Record<string, Record<string, string>> = {
     dismissed: '已忽略该提议',
     failed: '添加失败，可以重试',
     unavailable: '该操作当前不可用',
+    transport: '请求未能送达宿主，请稍后重试',
     widget: '组件',
     board: '目标看板',
     activeBoard: '当前看板',
@@ -45,6 +46,7 @@ const ACTION_CARD_DICTS: Record<string, Record<string, string>> = {
     dismissed: 'Dismissed',
     failed: 'Could not add; you can retry',
     unavailable: 'This action is currently unavailable',
+    transport: 'Could not reach the host; please retry',
     widget: 'Widget',
     board: 'Target board',
     activeBoard: 'Active board',
@@ -87,11 +89,18 @@ function WidgetPlaceActionCardBody({
     setRefusal(null)
     try {
       const result = await act(verb)
-      if (result?.status === 'refused') {
+      if (result === undefined) {
+        setRefusal(labelOf(t, 'transport', localText('actionCardTransportFailed')))
+      } else if (result.status === 'refused') {
         setRefusal(result.reason)
-      } else if (result?.status === 'unconfirmed') {
+      } else if (result.status === 'unconfirmed') {
         setRefusal(result.reason ?? labelOf(t, 'unavailable', localText('actionCardUnavailable')))
       }
+    } catch (error) {
+      // 操作请求抛出异常时在卡片上呈现可见失败原因，不让单张卡片把对话区域挂掉（D11）。
+      setRefusal(error instanceof Error && error.message !== ''
+        ? error.message
+        : labelOf(t, 'failed', localText('actionCardFailed')))
     } finally {
       setBusy(false)
     }

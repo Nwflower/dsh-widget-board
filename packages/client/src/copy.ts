@@ -331,6 +331,7 @@ const COPY = {
   actionCardDismissed: { zh: '已忽略该提议', en: 'Dismissed' },
   actionCardFailed: { zh: '添加失败，可以重试', en: 'Could not add; you can retry' },
   actionCardUnavailable: { zh: '该操作当前不可用', en: 'This action is currently unavailable' },
+  actionCardTransportFailed: { zh: '请求未能送达宿主，请稍后重试', en: 'Could not reach the host; please retry' },
   actionCardWidgetLabel: { zh: '组件', en: 'Widget' },
   actionCardBoardLabel: { zh: '目标看板', en: 'Target board' },
   actionCardActiveBoard: { zh: '当前看板', en: 'Active board' },

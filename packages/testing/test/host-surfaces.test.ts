@@ -11,6 +11,8 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
   HOST_SESSION_EVENT,
+  HOST_SESSION_PERSISTENCE_SERVICE,
+  HOST_SESSION_QUERY_SERVICE,
   HOST_SESSIONS_SERVICE,
   HOST_WORKING_DIRECTORY_SERVICE,
   HOST_WORKSPACE_REGISTRY_SERVICE,
@@ -34,6 +36,8 @@ import {
   localeOf,
   onSessionEvent,
   readSyncedConfig,
+  sessionPersistenceOf,
+  sessionQueryOf,
   sessionsOf,
   sidebarRightOf,
   sidebarRightTabsOf,
@@ -56,9 +60,11 @@ describe('根 manifest', () => {
     expect(manifest.dsh.client.platform).toBe('web')
   })
 
-  it('引擎与 DSH 兼容性声明位于顶层 engines', () => {
-    expect(manifest.engines.node).toBe('>=24.9.0')
-    expect(manifest.engines.dsh).toBe('>=0.2.2-rc.2')
+  it('引擎与 DSH 兼容性声明位于顶层 engines，peerDependencies 匹配 React 19.3', () => {
+    expect(manifest.engines.node).toBe('^24.22.3 || >=26.13.1')
+    expect(manifest.engines.dsh).toBe('>=0.2.3-alpha.3')
+    expect(manifest.peerDependencies.react).toBe('^19.3.1')
+    expect(manifest.peerDependencies['react-dom']).toBe('^19.3.1')
     expect(manifest.dsh.engines).toBeUndefined()
   })
 
@@ -214,6 +220,20 @@ describe('DSH 0.2.3 新宿主服务契约', () => {
     expect(hostActionCardsOf({ get: () => hostCards })).toBe(hostCards)
     expect(hostActionCardsOf({ get: () => ({ register: () => () => {} }) })).toBeUndefined()
     expect(clientActionCardsOf({ get: () => clientCards })).toBe(clientCards)
+  })
+
+  it('sessionQueryOf 与 sessionPersistenceOf 按可选契约读写', () => {
+    expect(HOST_SESSION_QUERY_SERVICE).toBe('sessionQuery')
+    expect(HOST_SESSION_PERSISTENCE_SERVICE).toBe('sessionPersistence')
+    expect(sessionQueryOf({})).toBeUndefined()
+    expect(sessionQueryOf({ get: () => ({}) })).toBeUndefined()
+    const query = { observeSession: async () => ({ events: [] }) }
+    expect(sessionQueryOf({ get: (k: string) => (k === 'sessionQuery' ? query : undefined) })).toBe(query)
+
+    expect(sessionPersistenceOf({})).toBeUndefined()
+    expect(sessionPersistenceOf({ get: () => ({}) })).toBeUndefined()
+    const persistence = { list: async () => [] }
+    expect(sessionPersistenceOf({ get: (k: string) => (k === 'sessionPersistence' ? persistence : undefined) })).toBe(persistence)
   })
 
   it('readSyncedConfig 同时兼容同步引用对象、原始值与缺席回退', () => {

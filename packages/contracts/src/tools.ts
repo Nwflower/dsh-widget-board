@@ -53,6 +53,12 @@ export interface WidgetToolSpec {
   /** 参数的 JSON Schema（对象根）。 */
   parameters: Record<string, unknown>
   /**
+   * 此次调用能否与其他并发安全工具并行执行（DSH `dsh-tools` 的 `ToolDefinition.isConcurrencySafe`）。
+   *
+   * 省略时宿主按独占串行处理；纯只读工具声明后可在同一轮中与其他只读工具并行执行。
+   */
+  isConcurrencySafe?(args: unknown): boolean
+  /**
    * 跑一次工具，返回规范 JSON 值。
    *
    * @param args - 模型给的参数，原样传进来（由实现校验）。
@@ -96,6 +102,7 @@ export interface WidgetToolRegistration {
   name: string
   description: string
   parameters: Record<string, unknown>
+  isConcurrencySafe?(args: unknown): boolean
   output: {
     schema: Record<string, unknown>
     render(args: unknown, value: unknown): ToolContentBlock[]

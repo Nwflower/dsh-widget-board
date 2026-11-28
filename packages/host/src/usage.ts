@@ -11,8 +11,9 @@
 import { existsSync } from 'node:fs'
 import { mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
-import type { CapabilityRegistration, InstanceFace } from '@dsh-widget-board/contracts'
-import { WIDGET_BOARD_API_VERSION } from '@dsh-widget-board/contracts'
+import type { CapabilityRegistration, HostSessionQuery, InstanceFace } from '@dsh-widget-board/contracts'
+import { WIDGET_BOARD_API_VERSION, sessionPersistenceOf, sessionQueryOf } from '@dsh-widget-board/contracts'
+import { dshHome } from './home'
 import { localDate } from './local-date'
 import type { Registries } from './sources'
 import { registerSessionUsage } from './session-usage'
@@ -36,8 +37,9 @@ interface UsageCache {
 }
 
 interface CachedSession {
-  size: number
-  mtimeMs: number
+  size?: number
+  mtimeMs?: number
+  revision?: string
   days: Record<string, DayBuckets>
 }
 
@@ -117,18 +119,12 @@ const USAGE_OUTPUT = {
   },
 } as const
 
-/** 一个会话日志与它的指纹。 */
+/** 一个会话日志与它的指纹（无持久化列表服务时的磁盘扫描回退）。 */
 interface SessionLog {
   id: string
   storedName: string
   size: number
   mtimeMs: number
-}
-
-/** 宿主的会话读取服务，只取这里用到的两个入口。 */
-interface SessionReader {
-  observeSession?(id: string, options?: { projectionMode?: 'all' | 'none' }): Promise<{ events: unknown, [Symbol.dispose]?(): void, dispose?(): void }>
-  readSession?(id: string): Promise<{ events?: unknown } | null | undefined>
 }
 
 /** 宿主日志里的一条用量样本，字段名沿用宿主的叫法。 */
@@ -261,14 +257,6 @@ async function writeCache(file: string, cache: UsageCache): Promise<void> {
   await writeFile(file, JSON.stringify(cache), 'utf8')
 }
 
-/** 宿主的 `sessionQuery` 服务。 */
-function readerOf(context: unknown): SessionReader | undefined {
-  const get = (context as { get?: (name: string) => unknown }).get
-  if (typeof get !== 'function') return undefined
-  const query = get.call(context, 'sessionQuery') as SessionReader | undefined
-  return query ?? undefined
-}
-
 /** 释放一次观察的租约：宿主经 `Symbol.dispose` 收回，旧宿主提供具名的 `dispose`。 */
 function release(observation: { [Symbol.dispose]?(): void, dispose?(): void }): void {
   const symbolDispose = observation[Symbol.dispose]
@@ -286,7 +274,7 @@ function release(observation: { [Symbol.dispose]?(): void, dispose?(): void }): 
  * @param id - 会话的逻辑 id。
  * @returns 事件数组；读不到时是 null。
  */
-async function readEvents(reader: SessionReader, id: string): Promise<UsageEvent[] | null> {
+async function readEvents(reader: HostSessionQuery, id: string): Promise<UsageEvent[] | null> {
   try {
     if (typeof reader.observeSession === 'function') {
       const observation = await reader.observeSession(id, { projectionMode: 'none' })
@@ -366,31 +354,56 @@ export async function listSessionLogs(root: string): Promise<SessionLog[]> {
 /**
  * 折一遍全部会话，没变的会话直接用缓存。
  *
+ * 宿主提供 `sessionPersistence` 时优先按 `list()` 与不透明 `revision` 令牌识别增量，同时兼容
+ * JSONL 与 SQLite（每事件一行）两种持久化后端；缺少该服务时回退到扫描 `$DSH_HOME/sessions`。
+ *
  * @param context - 宿主上下文，用来找 home 与服务。
  * @param cacheFile - 缓存文件。
  * @returns 折的结果。
  */
 async function foldAll(context: unknown, cacheFile: string): Promise<{ days: DatedDay[], hours: number[], computedAt: number }> {
-  const root = harnessPath(context, 'sessions')
   const cache = await readCache(cacheFile)
-  const reader = readerOf(context)
-  const logs = await listSessionLogs(root)
+  const reader = sessionQueryOf(context)
+  const persistence = sessionPersistenceOf(context)
   const sessions: Record<string, CachedSession> = {}
   let changed = false
-  for (const log of logs) {
-    const held = cache.sessions[log.storedName]
-    if (held !== undefined && held.size === log.size && held.mtimeMs === log.mtimeMs) {
-      sessions[log.storedName] = held
-      continue
+  if (persistence !== undefined) {
+    const listed = await persistence.list()
+    for (const snapshot of listed) {
+      const id = snapshot.header.id
+      const revision = String(snapshot.revision)
+      const held = cache.sessions[id]
+      if (held !== undefined && held.revision !== undefined && held.revision === revision) {
+        sessions[id] = held
+        continue
+      }
+      if (reader === undefined) continue
+      const events = await readEvents(reader, id)
+      if (events === null) {
+        if (held !== undefined) sessions[id] = held
+        continue
+      }
+      sessions[id] = { revision, days: foldSession(events) }
+      changed = true
     }
-    if (reader === undefined) continue
-    const events = await readEvents(reader, log.id)
-    if (events === null) {
-      if (held !== undefined) sessions[log.storedName] = held
-      continue
+  } else {
+    const root = harnessPath(context, 'sessions')
+    const logs = await listSessionLogs(root)
+    for (const log of logs) {
+      const held = cache.sessions[log.storedName]
+      if (held !== undefined && held.size === log.size && held.mtimeMs === log.mtimeMs) {
+        sessions[log.storedName] = held
+        continue
+      }
+      if (reader === undefined) continue
+      const events = await readEvents(reader, log.id)
+      if (events === null) {
+        if (held !== undefined) sessions[log.storedName] = held
+        continue
+      }
+      sessions[log.storedName] = { size: log.size, mtimeMs: log.mtimeMs, days: foldSession(events) }
+      changed = true
     }
-    sessions[log.storedName] = { size: log.size, mtimeMs: log.mtimeMs, days: foldSession(events) }
-    changed = true
   }
   if (changed || Object.keys(cache.sessions).length !== Object.keys(sessions).length) {
     try {
@@ -455,7 +468,7 @@ function harnessPath(context: unknown, ...segments: string[]): string {
   const get = (context as { get?: (name: string) => unknown }).get
   const resolvePath = typeof get === 'function' ? get.call(context, 'dshHomePath') : undefined
   if (typeof resolvePath === 'function') return (resolvePath as (...parts: string[]) => string)(...segments)
-  return join(process.env.DSH_HOME ?? join(process.env.USERPROFILE ?? process.env.HOME ?? '.', '.dsh'), ...segments)
+  return join(dshHome(), ...segments)
 }
 
 /**

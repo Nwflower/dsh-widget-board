@@ -67,7 +67,13 @@ function BoardOverviewTab({ context, useTabInfo }: SidebarRightTabSlotProps & { 
       <header className="dsh-widget-board__sidebar-header">
         <h2 className="dsh-widget-board__sidebar-title">{board?.title ?? t('sidebarGuideTitle')}</h2>
         <div className="dsh-widget-board__sidebar-actions">
-          <button type="button" className="dsh-widget-board__sidebar-btn" onClick={reload} disabled={!enabled}>
+          <button
+            type="button"
+            className="dsh-widget-board__sidebar-btn"
+            onClick={reload}
+            disabled={!enabled}
+            aria-keyshortcuts={info.tab.refreshShortcut?.aria}
+          >
             {t('refresh')}
           </button>
           {canOpenBoard

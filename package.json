@@ -76,11 +76,12 @@
   ],
   "license": "MIT",
   "engines": {
-    "node": ">=24.9.0",
-    "dsh": ">=0.2.2-rc.2"
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": ">=0.2.3-alpha.3"
   },
   "peerDependencies": {
-    "react": "^18.2.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "dependencies": {
     "@deepseek-ai/schemastery": "^3.18.5",
@@ -103,8 +104,8 @@
     "@types/luxon": "3.7.1",
     "@types/node": "^24.10.1",
     "@types/papaparse": "5.5.2",
-    "@types/react": "18.3.31",
-    "@types/react-dom": "18.3.7",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
     "@types/semver": "^7.8.0",
     "@types/three": "^0.186.0",
     "ajv": "^8.20.0",
@@ -117,8 +118,8 @@
     "marked": "^18.1.1",
     "papaparse": "5.7.0",
     "playwright": "1.64.1",
-    "react": "18.3.1",
-    "react-dom": "18.3.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "semver": "^7.8.5",
     "three": "^0.186.1",
     "typescript": "7.0.2",

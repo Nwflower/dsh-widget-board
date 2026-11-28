@@ -136,11 +136,16 @@ async function mainPass(page, problems) {
     one.top < other.top + other.height && other.top < one.top + one.height))
   check('卡片不互相压住', !overlap)
 
+  await centerCard(page, '天气')
   const weather = await frameOf(page, WEATHER_FRAME)
   check('卡片文档按哈希取到', weather.url().includes('/widget/'), weather.url().replace(/^.*\/api/, '/api').slice(0, 52))
   check('天气卡画出来了', await weather.evaluate(() => document.querySelector('.wx') !== null))
   check('五个预报日', (await weather.evaluate(() => document.querySelectorAll('.t-tab').length)) === 5)
-  // 实际天气每天不同，这里只看结构：地点来自 props，切换到第三个预报日后文字与图标换成那一天的值。
+  // 实际天气每天不同，这里只看结构：先等首份天气数据到达，再记录切换前的日期与温度并切到第三个预报日。
+  await weather.waitForFunction(() => {
+    const tab = document.querySelector('#wx-tab-3')
+    return /^-?\d+$/.test(document.querySelector('#wx-temp')?.textContent ?? '') && tab !== null && !tab.disabled
+  }, undefined, { timeout: 30000 })
   const day = await weather.evaluate(() => document.querySelector('#wx-day')?.textContent ?? '')
   check('天气卡的地点由 props 填上', (await weather.evaluate(() => document.querySelector('#wx-place')?.textContent)) === '北京')
   // 切换前的读数：温度没变时卡片不会重建逐位数字，这与变了之后每一位都是 span 是两条规则。

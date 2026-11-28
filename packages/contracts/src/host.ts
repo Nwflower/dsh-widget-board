@@ -218,8 +218,62 @@ export function settingsOf(context: unknown): HostSettings | undefined {
 /** 宿主的会话服务名；数据源按它读活着的会话（D1、D24）。 */
 export const HOST_SESSIONS_SERVICE = 'sessions'
 
+/** 宿主的会话查询服务名；用量汇总按它读取单个会话的事件日志（D1、D24）。 */
+export const HOST_SESSION_QUERY_SERVICE = 'sessionQuery'
+
+/** 宿主的会话持久化服务名；用量汇总按它枚举全部已持久化会话（兼容 JSONL 与 SQLite 后端，D1、D24）。 */
+export const HOST_SESSION_PERSISTENCE_SERVICE = 'sessionPersistence'
+
 /** 宿主广播每条会话事件的 cordis 事件名。 */
 export const HOST_SESSION_EVENT = 'session/event'
+
+/** 宿主会话查询服务里用量汇总用到的两个读取入口。 */
+export interface HostSessionQuery {
+  observeSession?(
+    id: string,
+    options?: { projectionMode?: 'all' | 'none' },
+  ): Promise<{ events: unknown, [Symbol.dispose]?(): void, dispose?(): void }>
+  readSession?(id: string): Promise<{ events?: unknown } | null | undefined>
+}
+
+/** 宿主会话持久化服务列表返回的轻量元数据快照（不读取完整事件日志）。 */
+export interface HostSessionPersistenceSnapshot {
+  readonly header: { readonly id: string }
+  readonly revision: string
+  readonly eventCount?: number
+  readonly sizeBytes?: number
+}
+
+/** 宿主会话持久化服务里用量汇总用到的枚举入口。 */
+export interface HostSessionPersistence {
+  list(options?: { readonly signal?: AbortSignal }): Promise<readonly HostSessionPersistenceSnapshot[]>
+}
+
+/**
+ * 宿主的会话查询服务；部署里没有安装时返回 `undefined`（D11）。
+ *
+ * @param context - 宿主交给插件 `apply` 的上下文。
+ * @returns 会话查询服务，或 `undefined`。
+ */
+export function sessionQueryOf(context: unknown): HostSessionQuery | undefined {
+  const query = optionalHostService<HostSessionQuery>(context, HOST_SESSION_QUERY_SERVICE)
+  if (query === undefined || typeof query !== 'object' || query === null) return undefined
+  if (typeof query.observeSession !== 'function' && typeof query.readSession !== 'function') return undefined
+  return query
+}
+
+/**
+ * 宿主的会话持久化服务；旧宿主或未安装该服务时返回 `undefined`（D11）。
+ *
+ * @param context - 宿主交给插件 `apply` 的上下文。
+ * @returns 会话持久化服务，或 `undefined`。
+ */
+export function sessionPersistenceOf(context: unknown): HostSessionPersistence | undefined {
+  const persistence = optionalHostService<Partial<HostSessionPersistence>>(context, HOST_SESSION_PERSISTENCE_SERVICE)
+  return persistence !== undefined && typeof persistence.list === 'function'
+    ? persistence as HostSessionPersistence
+    : undefined
+}
 
 /**
  * 宿主的会话服务里用量数据源用到的那一面。

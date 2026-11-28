@@ -812,3 +812,21 @@ describe('作者域 id 进会话工具面', () => {
     expect(shown.widget).toBe('nwflower.clock')
   })
 })
+
+describe('只读工具的并发安全声明', () => {
+  it('widget_board 总是并发安全，widget_catalog 在未传入 expose 时并发安全，写工具保持独占', () => {
+    const harnessed = harness()
+    const board = toolOf(harnessed, WIDGET_TOOL_NAMES.board)
+    expect(board.isConcurrencySafe?.({})).toBe(true)
+    expect(board.isConcurrencySafe?.({ board: 'second' })).toBe(true)
+
+    const catalog = toolOf(harnessed, WIDGET_TOOL_NAMES.catalog)
+    expect(catalog.isConcurrencySafe?.({})).toBe(true)
+    expect(catalog.isConcurrencySafe?.({ source: 'builtin' })).toBe(true)
+    expect(catalog.isConcurrencySafe?.({ expose: [WIDGET_TOOL_NAMES.place] })).toBe(false)
+
+    for (const name of [WIDGET_TOOL_NAMES.define, WIDGET_TOOL_NAMES.place, WIDGET_TOOL_NAMES.remove, WIDGET_TOOL_NAMES.push, WIDGET_TOOL_NAMES.show]) {
+      expect(toolOf(harnessed, name).isConcurrencySafe, name).toBeUndefined()
+    }
+  })
+})

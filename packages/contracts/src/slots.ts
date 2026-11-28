@@ -84,8 +84,21 @@ export interface PanelTrailingRegistration {
   id: string
 }
 
+/**
+ * 宿主 `ui-renderer` 向所有 Slot 挂载点注入的标准属性（DSH 0.2.3-alpha.3，D1）。
+ *
+ * 所有字段均标为可选，以兼容静态演示页与未提供这些服务的测试替身（D11）。
+ */
+export interface SlotStandardProps {
+  readonly useTheme?: () => unknown
+  readonly useMediaQuery?: (query: string) => boolean
+  readonly useMobile?: () => boolean
+  readonly useDocumentPortal?: () => unknown
+  readonly useDocumentViewport?: () => unknown
+}
+
 /** 侧栏面板行尾组件收到的宿主属性。 */
-export interface PanelTrailingProps {
+export interface PanelTrailingProps extends SlotStandardProps {
   /** 侧栏是否处于展开态；收起窄栏时只给图标角留出几个像素。 */
   readonly wide: boolean
   /** 该面板当前是否在中栏选中。 */
@@ -127,6 +140,11 @@ export interface SidebarRightTabInfo {
       readonly revision: number
     }
     readonly signal: AbortSignal
+    /** 宿主当前语言与平台下的刷新快捷键描述，可透传给 `aria-keyshortcuts`。 */
+    readonly refreshShortcut?: {
+      readonly aria: string
+      readonly display: string
+    }
     readonly actions: {
       bindCommands(commands: { readonly refresh?: () => void }): () => void
       openResource(address: string, options?: {
@@ -150,7 +168,7 @@ export interface SidebarRightTabInfo {
 }
 
 /** 右侧栏标签页正文与标题组件收到的运行时 hook。 */
-export interface SidebarRightTabSlotProps {
+export interface SidebarRightTabSlotProps extends SlotStandardProps {
   readonly useTabInfo: () => SidebarRightTabInfo
   readonly sessionId?: string
 }
@@ -186,7 +204,7 @@ export interface SessionPanelFoldProps {
 }
 
 /** 会话面板分栏组件收到的宿主属性。 */
-export interface SessionPanelSectionProps {
+export interface SessionPanelSectionProps extends SlotStandardProps {
   readonly presentation: 'docked' | 'overlay'
   readonly dismissOverlay: () => void
   readonly sessionId?: string
@@ -194,7 +212,7 @@ export interface SessionPanelSectionProps {
 }
 
 /** 会话面板开关提醒圆点组件收到的宿主属性。 */
-export interface SessionPanelIndicatorProps {
+export interface SessionPanelIndicatorProps extends SlotStandardProps {
   readonly panelShown: boolean
 }
 
@@ -221,7 +239,7 @@ export type ToolViewProps = {
 )
 
 /** 设置页里一节收到的宿主能力：关掉设置面板。 */
-export interface SettingsSectionProps {
+export interface SettingsSectionProps extends SlotStandardProps {
   close: () => void
 }
 

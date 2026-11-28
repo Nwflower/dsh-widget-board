@@ -142,6 +142,9 @@ export function catalogTool(context: ToolContext): WidgetToolSpec {
         },
       },
     },
+    isConcurrencySafe(args) {
+      return (args as { expose?: unknown } | undefined)?.expose === undefined
+    },
     async execute(args) {
       const wanted = (args ?? {}) as { id?: unknown, source?: unknown, expose?: unknown }
       const enabled = exposeOf(wanted.expose, context)
@@ -196,6 +199,9 @@ export function boardTool(context: ToolContext): WidgetToolSpec {
         widget: { type: 'string', description: 'Only cards of this widget type.' },
         board: { type: 'string', description: 'Board id from the boards list; omit for the selected board.' },
       },
+    },
+    isConcurrencySafe() {
+      return true
     },
     async execute(args) {
       const wanted = (args ?? {}) as { id?: unknown, widget?: unknown, board?: unknown }

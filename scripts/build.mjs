@@ -43,11 +43,12 @@ const campusValidatorFile = path.join(ROOT, 'packages/model/src/campus/validator
 if (!fs.existsSync(campusValidatorFile) || fs.readFileSync(campusValidatorFile, 'utf8') !== campusValidators) fs.writeFileSync(campusValidatorFile, campusValidators)
 
 /** 宿主的模块表交给浏览器半边的包：留在产物里，由加载器的 `require` 解析。 */
-const HOST_CLIENT_PACKAGES = ['react', 'react/jsx-runtime', 'react-dom/client']
+const HOST_CLIENT_PACKAGES = ['react', 'react/jsx-runtime', 'react-dom', 'react-dom/client']
 
 /**
- * 宿主模块表在启动时冻结的平台种子（与宿主 Web shell 的静态表一致）。浏览器半边的产物只能取
- * 这些模块或本包自己的分块；功能插件不能值导入另一个插件的包。
+ * 宿主模块表向浏览器插件开放的平台基线（静态种子加 DSH 0.2.3-alpha.3 起改为 `immediately: true`
+ * 动态插件包的三个 UI 基座及其 `/client` 子路径）。浏览器半边的产物只能取这些模块或本包自己的分块；
+ * 功能插件不能值导入另一个插件的包。
  */
 const CLIENT_BASELINE = [
   'react',
@@ -57,8 +58,11 @@ const CLIENT_BASELINE = [
   '@deepseek-ai/cordis',
   '@deepseek-ai/dsh-client-store',
   '@deepseek-ai/dsh-client-ui-slots',
+  '@deepseek-ai/dsh-client-ui-slots/client',
   '@deepseek-ai/dsh-client-ui-primitives',
+  '@deepseek-ai/dsh-client-ui-primitives/client',
   '@deepseek-ai/dsh-client-ui-dockkit',
+  '@deepseek-ai/dsh-client-ui-dockkit/client',
 ]
 
 /** 平台包及原生图片库保留模块导入，由运行时加载对应的平台二进制。 */
@@ -298,6 +302,7 @@ async function buildClientChunk() {
     target: 'esnext',
     minify: true,
     sourcemap: 'linked',
+    external: HOST_CLIENT_PACKAGES,
     jsx: 'automatic',
     loader: { '.css': 'text' },
     banner: { js: CHUNK_OPEN },
@@ -316,7 +321,7 @@ async function buildHostHalf() {
     bundle: true,
     format: 'esm',
     platform: 'node',
-    target: 'node22',
+    target: 'node24',
     external: HOST_NODE_PACKAGES,
   }, '.js')
   writeAtomic(path.join(LIB, 'host', 'index.js'), code)

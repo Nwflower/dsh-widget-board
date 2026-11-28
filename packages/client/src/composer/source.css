@@ -30,6 +30,7 @@
 .dsh-widget-board__source-origin {
   padding: 2px 8px;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--dsw-alias-bg-layer-2);
   color: var(--dsw-alias-label-tertiary);
   font-size: var(--w-type-caption);

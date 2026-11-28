@@ -25,6 +25,7 @@
   padding: 3px;
   overflow-x: auto;
   border-radius: 9999px;
+  corner-shape: round;
   background: color-mix(in srgb, var(--dsw-alias-label-primary) 6%, var(--dsw-alias-bg-base));
   scrollbar-width: none;
 }
@@ -60,6 +61,7 @@
   z-index: 0;
   height: 30px;
   border-radius: 9999px;
+  corner-shape: round;
   background: var(--dsw-alias-bg-layer-1);
   transform: translateX(0);
   transition:
@@ -78,6 +80,7 @@
   flex: none;
   align-items: center;
   border-radius: 9999px;
+  corner-shape: round;
 }
 
 .dsh-widget-board__tab-group .dsh-widget-board__tab { padding-right: 22px; }
@@ -92,6 +95,7 @@
   overflow: hidden;
   border: 0;
   border-radius: 9999px;
+  corner-shape: round;
   background: none;
   color: var(--dsw-alias-label-secondary);
   font: inherit;
@@ -118,6 +122,7 @@
   padding: 0;
   border: 0;
   border-radius: 9999px;
+  corner-shape: round;
   background: none;
   /* 静息态与键盘聚焦时都要看得清：13px 的三点在浅色白底上用次级文字色，三级色只有 3.7:1。 */
   color: var(--dsw-alias-label-secondary);
@@ -168,6 +173,7 @@
   padding: 0;
   border: 0;
   border-radius: 9999px;
+  corner-shape: round;
   background: none;
   color: var(--dsw-alias-label-tertiary);
   font: inherit;

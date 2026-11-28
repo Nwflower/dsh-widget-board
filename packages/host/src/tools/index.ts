@@ -144,6 +144,7 @@ function toRegistration(spec: WidgetToolSpec): WidgetToolRegistration {
     name: spec.name,
     description: spec.description,
     parameters: spec.parameters,
+    ...(spec.isConcurrencySafe === undefined ? {} : { isConcurrencySafe: spec.isConcurrencySafe }),
     output: {
       schema: {},
       render: (_args, value) => spec.render(value),

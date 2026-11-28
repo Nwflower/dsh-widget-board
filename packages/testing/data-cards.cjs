@@ -50,7 +50,7 @@ function prepareCardsProbe() {
     type: 'module',
     main: 'host.js',
     exports: { '.': './host.js', './package.json': './package.json' },
-    engines: { dsh: '>=0.2.2-rc.2' },
+    engines: { dsh: '>=0.2.3-alpha.3' },
     dsh: {
       bundle: { patch: './cordis.patch.yml' },
     },

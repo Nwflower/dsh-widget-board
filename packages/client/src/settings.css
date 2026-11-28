@@ -30,7 +30,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border: 1px solid var(--dsw-alias-border-l1);
+  border: var(--dsh-hairline-width, 1px) solid var(--dsw-alias-border-l1);
   border-radius: 12px;
   background: var(--dsw-alias-bg-layer-1);
 }
@@ -67,7 +67,7 @@
   flex: none;
   width: 160px;
   padding: 4px 8px;
-  border: 1px solid var(--dsw-alias-border-l1);
+  border: var(--dsh-hairline-width, 1px) solid var(--dsw-alias-border-l1);
   border-radius: 8px;
   background: var(--dsw-alias-bg-base);
   color: var(--dsw-alias-label-primary);
@@ -83,8 +83,9 @@
 .dsh-widget-board__board-settings-action {
   flex: none;
   padding: 4px 10px;
-  border: 1px solid var(--dsw-alias-border-l1);
+  border: var(--dsh-hairline-width, 1px) solid var(--dsw-alias-border-l1);
   border-radius: 999px;
+  corner-shape: round;
   background: transparent;
   color: var(--dsw-alias-label-secondary);
   font: inherit;
@@ -128,7 +129,7 @@
 
 .dsh-widget-board__provider-health-scroll {
   overflow-x: auto;
-  border: 1px solid var(--dsw-alias-border-l1);
+  border: var(--dsh-hairline-width, 1px) solid var(--dsw-alias-border-l1);
   border-radius: 12px;
   background: var(--dsw-alias-bg-layer-1);
 }
@@ -144,7 +145,7 @@
 .dsh-widget-board__provider-health-table th,
 .dsh-widget-board__provider-health-table td {
   padding: 8px 10px;
-  border-bottom: 1px solid var(--dsw-alias-border-l1);
+  border-bottom: var(--dsh-hairline-width, 1px) solid var(--dsw-alias-border-l1);
   text-align: left;
   vertical-align: top;
 }
@@ -187,7 +188,7 @@
 
 .dsh-widget-board__provider-health-feature {
   padding: 0 6px;
-  border: 1px solid var(--dsw-alias-border-l1);
+  border: var(--dsh-hairline-width, 1px) solid var(--dsw-alias-border-l1);
   border-radius: 6px;
   background: var(--dsw-alias-bg-base);
   color: var(--dsw-alias-label-secondary);

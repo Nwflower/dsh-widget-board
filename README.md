@@ -46,7 +46,7 @@ DeepSeek Harness 的组件看板：一页可以拖动、缩放的卡片，每张
 
 ## 安装
 
-要求 DeepSeek Harness `>= 0.2.2-rc.2` 与 Node.js `>= 24.9.0`。
+要求 DeepSeek Harness `>= 0.2.3-alpha.3` 与 Node.js `^24.22.3 || >= 26.13.1`。
 
 ```sh
 dsh plugin add dsh-widget-board
@@ -147,7 +147,7 @@ import type { WidgetBoardClientService } from 'dsh-widget-board/service'
 
 ## 状态
 
-开发中，0.1.6 已发布到 npm，现已全面适配 DeepSeek Harness 0.2.3（支持右侧栏固定与浮窗、会话面板分栏、回答下方操作卡片、新版侧栏行尾徽标、插件图标与双语元信息及同步配置）。独立组件库页面与组件版本历史回退仍在规划中。
+开发中，0.1.6 已发布到 npm，现已全面跟进 DeepSeek Harness 0.2.3-alpha.3（升级至 React 19.3 客户端运行时，支持右侧栏固定与浮窗、会话面板分栏与自绘状态角标、回答下方操作卡片、新版侧栏行尾徽标、插件图标与双语元信息、同步配置、SQLite 会话持久化用量统计与只读工具并发执行）。独立组件库页面与组件版本历史回退仍在规划中。
 
 ## 许可
 

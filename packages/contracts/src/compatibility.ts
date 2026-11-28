@@ -25,7 +25,7 @@ export const BOARD_COMPATIBILITY: BoardCompatibility = Object.freeze({
   boardVersion: '0.1.6',
   serviceApiVersions: WIDGET_BOARD_SUPPORTED_API_VERSIONS,
   features: WIDGET_BOARD_FEATURES,
-  dsh: '>=0.2.2-rc.2',
+  dsh: '>=0.2.3-alpha.3',
 })
 
 /**

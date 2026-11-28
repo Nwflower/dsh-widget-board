@@ -172,6 +172,7 @@ export interface ClientActionCardBodyProps {
   readonly sessionId: string
   readonly summary: unknown
   readonly fallback: unknown
+  readonly Folded?: unknown
   readonly act: (verb: string, payload?: ActionCardFields) => Promise<HostActionCardResult | undefined>
   readonly t: (key: string, params?: Record<string, string>) => string
 }

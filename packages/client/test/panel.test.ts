@@ -3,6 +3,7 @@
  * 侧栏面板行与行尾徽标、中栏页面、设置页、右侧栏标签页与资源路由、会话面板分栏与提醒角标、
  * 操作卡片正文与语言字典、同步配置以及样式表托管判断。
  */
+import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import type { Context } from '@deepseek-ai/cordis'
 import {
@@ -213,6 +214,8 @@ describe('操作卡片客户端注册', () => {
     expect(registeredLocales).toHaveLength(1)
     expect(registeredLocales[0]?.ns).toBe(ACTION_CARD_LOCALE_NS)
     expect(Object.keys(registeredLocales[0]?.dicts ?? {})).toEqual(['zh', 'en'])
+    expect(typeof registeredLocales[0]?.dicts.zh?.transport).toBe('string')
+    expect(typeof registeredLocales[0]?.dicts.en?.transport).toBe('string')
 
     dispose()
     expect(disposeCard).toHaveBeenCalledTimes(1)
@@ -255,5 +258,12 @@ describe('同步配置与样式托管判断', () => {
     })
     expect(typeof dispose).toBe('function')
     dispose()
+  })
+
+  it('新表面样式包含行尾徽标隐匿、会话角标自绘与圆形超椭圆配对', () => {
+    const css = readFileSync(new URL('../src/surfaces.css', import.meta.url), 'utf8')
+    expect(css).toContain('.dsh-widget-board__trailing-badge[hidden]')
+    expect(css).toMatch(/\.dsh-widget-board__session-indicator\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;[^}]*border-radius:\s*50%;[^}]*corner-shape:\s*round;[^}]*box-shadow:/s)
+    expect(css).toContain('var(--dsh-hairline-width')
   })
 })

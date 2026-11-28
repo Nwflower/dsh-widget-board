@@ -32,6 +32,7 @@
   height: 16px;
   padding: 0 4px;
   border-radius: 999px;
+  corner-shape: round;
   background: var(--w-color-accent);
   color: var(--w-color-on-accent);
   font-family: inherit;
